@@ -2,6 +2,14 @@
 
 [Explore the atlas](https://jaselton.github.io/scripture-constellations/) · [Explore Genesis 1:1](https://jaselton.github.io/scripture-constellations/#genesis)
 
+## Verse journeys
+
+Select **Journey** on the atlas, animation or reader to see your stops. Reading a verse or starting a cascade adds it to the trail. Consecutive repeats count once. Replaying an earlier stop moves the current position without erasing later stops. New discoveries append to the end.
+
+**Copy journey link** saves a snapshot of the ordered references and current position in the URL fragment. **Share** opens the system share sheet on supported browsers. Anyone with the link can read the journey. The app uses tab session storage when available. Copy a link before closing the tab to keep a journey. A shared journey opens separately. **My journey** returns to the local trail.
+
+[Try a four-stop journey](https://jaselton.github.io/scripture-constellations/#journey=0.k3h.k3j.k60~1)
+
 ## Follow a star
 
 Click or tap an illuminated star to pause and read it. **Pause to explore stars** holds both waves in place. Press the same button again to browse all illuminated passages by keyboard. A nearby-stars menu separates crowded targets. For a range, choose a verse within it and press **Start cascade here** to follow its links. Closing the reader restores the prior playback state. At the final atlas, each book star opens its first verse. The book labels still filter the atlas.

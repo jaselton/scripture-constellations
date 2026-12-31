@@ -188,7 +188,7 @@ function resume() {
 function openFilm() {
   pause()
   if($('#book').value!=='-1') {
-    history.replaceState(null,'','#v='+addresses[currentId])
+    history.replaceState(null,'',shared?shareLink():'#v='+addresses[currentId])
     route()
   }
   film.hidden=false
@@ -212,7 +212,7 @@ function closeFilm() {
 $('#pause').onclick=()=>playing?pause():resume()
 $('#seek').oninput=e=>{pause();elapsed=+e.target.value;draw(elapsed)}
 $('#skip').onclick=closeFilm
-$('#replay').onclick=openFilm
+$('#replay').onclick=()=>{visit(currentId);openFilm()}
 addEventListener('keydown',e=>{
   if(film.hidden||document.querySelector("dialog[open]"))return
   if(e.key==='Escape')closeFilm()
@@ -232,19 +232,22 @@ $('#selection').onsubmit=e=>{
   e.preventDefault()
   wasPlaying=false
   verseDialog.close()
+  visit(selection())
   build(selection())
-  history.replaceState(null,'','#v='+addresses[currentId])
+  history.replaceState(null,'',shared?shareLink():'#v='+addresses[currentId])
   if($("#book").value!=="-1")route()
   openFilm()
 }
 function loadVerse(){
-  if($('#reader').open)$('#reader').close()
+  if($('#journey').open)$('#journey').close()
+  if($('#reader').open){resumeAfterRead=false;$('#reader').close()}
+  if(verseDialog.open){wasPlaying=false;verseDialog.close()}
   if(!film.hidden)closeFilm()
-  const id=addresses.indexOf(location.hash.slice(3))
-  if(location.hash.startsWith('#v=')&&id>=0)build(id)
+  if(location.hash.startsWith('#journey='))return importJourney(location.hash.slice(9))
+  const id=location.hash.startsWith('#v=')?addresses.indexOf(location.hash.slice(3)):-1
+  if(id>=0){build(id);visit(id)}
+  else if(!location.hash)visit(currentId)
   if((!location.hash||id>=0)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)openFilm()
 }
 addEventListener('hashchange',loadVerse)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()})
-build(0)
-loadVerse()

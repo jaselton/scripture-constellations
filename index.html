@@ -35,8 +35,26 @@
 #starTip{position:absolute;pointer-events:none;border-radius:8px;background:#07102df2;color:#ffdda0;padding:5px 10px;border:1px solid #ffda9460;font:15px Georgia;transform:translate(-50%,-100%)}
 #hold{position:absolute;top:9%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;font-size:13px;color:#fbe3b4;background:#060b1cbd}
 @media(max-height:540px){#hold{left:8px;top:6px;transform:none}}
+
+#journey{width:min(94vw,510px);max-height:94dvh;color:#edf3ff;padding:22px;background:linear-gradient(145deg,#14203c,#070a19);border:1px solid #546487;border-radius:20px}
+#journey::backdrop{background:#020614bb;backdrop-filter:blur(6px)}
+#journey h2{font:30px Georgia;margin:0}
+#journey p{font:14px/1.45 system-ui;margin:10px 0}
+#steps{list-style:none;margin:16px 0;padding:0;max-height:43dvh;overflow:auto}
+#steps button{display:flex;align-items:center;text-align:left;width:100%;border:1px solid transparent;background:transparent;gap:12px;padding:10px 6px}
+#steps [aria-current]{background:#ffda9412;border-color:#ffda9477}
+#steps span{border-radius:50%;border:1px solid #687fa9;color:#ffda94;min-width:32px;line-height:30px;text-align:center}
+#steps strong{font:19px Georgia}
+#steps small{margin-left:auto;font-size:10px;letter-spacing:1px}
+#shareUrl{width:100%;font-size:16px}
+#shareActions{display:flex;flex-wrap:wrap;gap:8px}
+#shareActions button{flex:1;white-space:nowrap}
+#filmTrail{position:absolute;right:2%;top:2%;padding:7px 10px;background:#071027dd;color:#ffda94}
+#readerTrail{margin-top:10px;width:100%}
+@media(max-width:760px){#filmTrail{top:8.9%;right:4%;font-size:12px}#hold{left:4%;transform:none}}
+@media(max-height:540px){#filmTrail{top:6px}#hold{left:8px}}
 </style>
-<canvas id="dust"></canvas><header><span><b>✦</b> Scripture Constellations</span><nav><button id="choose" class="active">Choose verse</button><button id="replay">▶ Replay</button><button id="mapTab">All books</button><button id="focus" hidden>Genesis 1:1</button></nav></header>
+<canvas id="dust"></canvas><header><span><b>✦</b> Scripture Constellations</span><nav><button id="atlasTrail" class="trailButton">Journey</button><button id="choose" class="active">Choose verse</button><button id="replay">▶ Replay</button><button id="mapTab">All books</button><button id="focus" hidden>Genesis 1:1</button></nav></header>
 <main><div id="wheel"><canvas id="chart" aria-label="Cross-references between books in biblical order"></canvas><div id="labels"></div></div>
 <aside><small id="tag"></small><h1 id="heading"></h1><p id="intro"></p>
 <div class="row"><i>● Old Testament</i><em>● New Testament</em></div>
@@ -47,7 +65,7 @@
 <div id="film" role="dialog" aria-label="Verse animation" hidden>
 <canvas id="scene" aria-label="Verse connections and the 66-book atlas."></canvas>
 <div id="starTip" hidden></div><button id="hold">✦ Pause to explore stars</button>
-<div id="controls"><button id="pause">Pause</button><input type="range" id="seek" min="0" max="15" step=".01" value="0" aria-label="Animation time in seconds"><button id="change">Choose verse</button><button id="skip">Atlas →</button></div></div>
+<button id="filmTrail" class="trailButton">Journey</button><div id="controls"><button id="pause">Pause</button><input type="range" id="seek" min="0" max="15" step=".01" value="0" aria-label="Animation time in seconds"><button id="change">Choose verse</button><button id="skip">Atlas →</button></div></div>
 <dialog id="reader" aria-labelledby="verseTitle">
 <div class="row"><small id="kind"></small><button id="dismiss" aria-label="Close reader">✕</button></div>
 <div id="nearby"><label>Nearby stars<select id="matches"></select></label></div>
@@ -55,11 +73,18 @@
 <div id="rangeBox"><label>Choose verse<select id="rangeVerse"></select></label></div>
 <p id="verseText"></p>
 <div class="row"><small id="version">King James Version</small><a id="esv" target="_blank" rel="noopener">Read ESV ↗</a></div>
-<button id="startHere" class="active">▶ Start cascade here</button>
+<button id="startHere" class="active">▶ Start cascade here</button><button id="readerTrail" class="trailButton">Journey</button>
 </dialog>
 <dialog id="picker" aria-labelledby="pickerTitle"><form id="selection">
 <div class="row"><h2 id="pickerTitle">Choose a verse</h2><button type="button" id="cancel" aria-label="Close">✕</button></div>
 <div id="inputs"><label>Book<select id="books"></select></label><label>Chapter<select id="chapter"></select></label><label>Verse<select id="verse"></select></label></div>
 <div id="examples"></div><p id="note" aria-live="polite"></p>
 <div class="row"><a id="passage" target="_blank" rel="noopener">Read in ESV ↗</a><button class="active" id="watch">▶ Watch cascade</button></div></form></dialog>
-<script src="links.js"></script><script src="atlas.js?v=2"></script><script src="network.js"></script><script src="picker.js"></script><script src="kjv.js"></script><script src="cascade.js?v=4"></script><script src="reader.js"></script></html>
+<dialog id="journey" aria-labelledby="journeyTitle">
+<div class="row"><h2 id="journeyTitle">Your journey</h2><button id="endJourneyView" aria-label="Close journey">✕</button></div>
+<p id="trailHelp">Choose a stop to replay its cascade. Later stops stay in the list.</p>
+<ol id="steps"></ol>
+<div id="shareActions"><button id="copyTrail" class="active">Copy journey link</button><button id="shareTrail">Share</button><button id="newTrail">New journey</button></div>
+<p id="notice" role="status"></p><input hidden id="shareUrl" aria-label="Journey link" readonly>
+</dialog>
+<script src="links.js"></script><script src="atlas.js?v=2"></script><script src="network.js"></script><script src="picker.js"></script><script src="kjv.js"></script><script src="cascade.js?v=5"></script><script src="reader.js?v=5"></script><script src="journey.js"></script></html>

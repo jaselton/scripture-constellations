@@ -25,6 +25,7 @@ scene.onpointermove=e=>{
 scene.onpointerleave=clearTip
 function readVerse(){
   const id=+rangeVerse.value, ref=addresses[id]
+  visit(id,true)
   $('#verseTitle').textContent=fmt(ref)
   $('#verseText').textContent=kjv[id]
   $('#version').textContent=ref==='3John.1.15'?'KJV · included in 3 John 1:14':'King James Version'
@@ -73,8 +74,9 @@ $('#startHere').onclick=()=>{
   resumeAfterRead=false
   const id=+rangeVerse.value
   reader.close()
+  visit(id)
   build(id)
-  history.replaceState(null,'','#v='+addresses[id])
+  history.replaceState(null,'',shared?shareLink():'#v='+addresses[id])
   openFilm()
 }
 $('#hold').onclick=()=>{

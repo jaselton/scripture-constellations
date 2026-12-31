@@ -44,19 +44,31 @@ function ray([a,c,b],p,color,alpha,width,size) {
   ctx.stroke()
   glow(tx,ty,size,color,alpha*(p<1?2.4:1.55))
 }
+let stars, total, branches, mode, verseName, currentId
+function build(id){
+currentId=id
+verseName=fmt(addresses[id])
+;({branches,mode}=network(id))
 seed=711
-const stars=branches.map(([ref,children],i)=>{
-  const sector=(i*17)%branches.length, angle=tau*sector/branches.length-.53
+stars=branches.map(([ref,children],i)=>{
+  const sector=branches.length<4?i:Math.floor(i/4)+(i%4)*Math.floor(branches.length/4)+Math.min(i%4,branches.length%4), angle=tau*sector/branches.length-.53
   const end=point(angle,i<4?263:182+R()*65)
   const start=1.42+Math.pow(i/branches.length,.72)*2.12
   const time=start+1.06
   return {ref,time,end,color:hue(idx(ref)),line:path([0,0],end,.19),
-    children:children.map(([from,to],j)=>{
+    children:children.map(to=>{
       const dest=point(angle+(R()-.5)*.13+.075,295+R()*145)
       return {line:path(end,dest,-.12+R()*.12),color:hue(idx(to)),start:4.95+(time-2.48)*.55+R()*1.35,duration:.68+R()*.9}
     })}
 })
-const total=stars.reduce((n,s)=>n+s.children.length,0)
+total=stars.reduce((n,s)=>n+s.children.length,0)
+$('#scene').setAttribute('aria-label',verseName+' · '+summary()+' · '+total+' further links')
+$('#replay').textContent='▶ '+verseName
+}
+function summary(){
+  const n=branches.length
+  return n+' '+(mode==='chapter'?'sampled chapter links':mode==='incoming'?'incoming passages':(n===1?'direct reference':'direct references'))
+}
 function sizeScene() {
   const scale=Math.min(devicePixelRatio,2,2200/innerWidth)
   scene.width=Math.round(innerWidth*scale)
@@ -120,21 +132,21 @@ function draw(t) {
     ctx.shadowBlur=0
   }
   const title=ease(.12,.92,t)*(1-ease(1.7,2.6,t))
-  textAt('Genesis 1:1',cx,cy+base*101,base*51,title)
-  textAt('In the beginning',cx,cy+base*140,base*23,title,'#e9d6bd')
+  textAt(verseName,cx,cy+base*101,Math.min(base*51,w*1.52/verseName.length),title)
+  textAt(currentId===0?'In the beginning':mode==='chapter'?'Chapter context':mode==='incoming'?'Incoming references':'Scripture connections',cx,cy+base*140,base*23,title,'#e9d6bd')
   for(const s of stars.slice(0,4)) {
     const a=ease(s.time,s.time+.4,t)*(1-ease(4.6,5.55,t))
     if(!a)continue
     const x=cx+s.end[0]*scale,y=cy+s.end[1]*scale
-    const label=fmt(s.ref),fs=base*17
+    const label=fmt(s.ref),fs=Math.min(base*17,w*.69/label.length)
     ctx.font=fs+'px Georgia'
     const half=ctx.measureText(label).width/2+9
     textAt(label,Math.max(half,Math.min(w-half,x)),y+(s.end[1]>0?29:-18)*base,fs,a,'#ffffff')
   }
   textAt('S C R I P T U R E   C O N S T E L L A T I O N S',cx,h*.064,base*12,.85,'#ffdfa4','Arial')
   const captions=[
-    [2,4.98,'Genesis 1:1',branches.length+' direct references'],
-    [4.98,9.12,'The next connections',total.toLocaleString('en-US')+' links from those passages'],
+    [2,4.98,verseName,summary()],
+    [4.98,9.12,total?'The next connections':'End of this path',total?total.toLocaleString('en-US')+' links from those passages':'No further outgoing links'],
     [9.12,15.7,'The whole Bible',keys.length+' books   ·   '+edges.length.toLocaleString('en-US')+' sampled links']
   ]
   for(const [start,end,title,detail] of captions) {
@@ -166,8 +178,9 @@ function resume() {
   tick()
 }
 function openFilm() {
+  pause()
   if($('#book').value!=='-1') {
-    history.replaceState(null,'','#atlas')
+    history.replaceState(null,'','#v='+addresses[currentId])
     route()
   }
   film.hidden=false
@@ -191,11 +204,36 @@ $('#seek').oninput=e=>{pause();elapsed=+e.target.value;draw(elapsed)}
 $('#skip').onclick=closeFilm
 $('#replay').onclick=openFilm
 addEventListener('keydown',e=>{
-  if(film.hidden)return
+  if(film.hidden||verseDialog.open)return
   if(e.key==='Escape')closeFilm()
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#pause').click()}
 })
 addEventListener('resize',()=>{if(!film.hidden){sizeScene();draw(elapsed)}})
-addEventListener('hashchange',()=>{if(!film.hidden)closeFilm()})
+let wasPlaying=false
+$('#choose').onclick=$('#change').onclick=()=>{
+  wasPlaying=playing
+  pause()
+  setVerse(currentId)
+  verseDialog.showModal()
+}
+$('#cancel').onclick=()=>verseDialog.close()
+verseDialog.onclose=()=>{if(wasPlaying&&!film.hidden)resume()}
+$('#selection').onsubmit=e=>{
+  e.preventDefault()
+  wasPlaying=false
+  verseDialog.close()
+  build(selection())
+  history.replaceState(null,'','#v='+addresses[currentId])
+  if($("#book").value!=="-1")route()
+  openFilm()
+}
+function loadVerse(){
+  if(!film.hidden)closeFilm()
+  const id=addresses.indexOf(location.hash.slice(3))
+  if(location.hash.startsWith('#v=')&&id>=0)build(id)
+  if((!location.hash||id>=0)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)openFilm()
+}
+addEventListener('hashchange',loadVerse)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()})
-if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)openFilm()
+build(0)
+loadVerse()

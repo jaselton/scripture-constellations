@@ -2,7 +2,15 @@
 
 [Explore the atlas](https://jaselton.github.io/scripture-constellations/) · [Explore Genesis 1:1](https://jaselton.github.io/scripture-constellations/#genesis)
 
-## V2 · Genesis cascade
+## Choose any verse
+
+Choose a book, chapter and verse, then press **Watch cascade**. The URL updates for sharing. Try [John 3:16](https://jaselton.github.io/scripture-constellations/#v=John.3.16) or [Psalm 23:1](https://jaselton.github.io/scripture-constellations/#v=Ps.23.1).
+
+The animation uses the full 344,799-row export for the selected passage. For 29,364 addresses the first wave shows outgoing references. For 1,685 others it shows distinct sources pointing to the verse or a range containing it. For the remaining 54 it explicitly switches to chapter context, taking up to 48 unique destinations in verse order. The next wave follows outgoing references from the displayed passages, excluding immediate returns to the selected verse in incoming mode. Counts include repeated destinations. The final atlas is a separate overview.
+
+Chapter lengths in counts.json follow the [KJV chapter index](https://github.com/thiagobodruk/bible/blob/master/json/en_kjv.json) with 3 John 1:15 included to match OpenBible. Numbering can vary by translation. Some ESV links may reference footnotes.
+
+## Genesis cascade
 
 [![Watch the Genesis cascade](cascade.jpg)](https://jaselton.github.io/scripture-constellations/)
 
@@ -22,4 +30,4 @@ Open index.html locally in a browser. No build or account required. Passage link
 
 [OpenBible.info Bible Cross References](https://www.openbible.info/labs/cross-references/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The December 28, 2026 export contains 344,799 rows. This visualization samples up to 250 outgoing rows per book, keeping all 62 outgoing Genesis 1:1 rows, then sorts by votes. The resulting 16,267 links balance visual coverage and do not measure relative book importance.
 
-To regenerate links.js and branches.js, download the [ZIP](https://a.openbible.info/data/cross-references.zip) and run `python3 prepare.py cross-references.zip`. Counts can change in later exports.
+To regenerate links.js and network.js, download the [ZIP](https://a.openbible.info/data/cross-references.zip) and run `python3 prepare.py cross-references.zip`. Counts can change in later exports.

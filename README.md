@@ -38,7 +38,13 @@ Pause or scrub the timeline, press Escape to explore the atlas, or select Replay
 
 Choose a book or Genesis 1:1. Each curve represents one directional passage pair. Blue and purple mark links within the Old and New Testaments respectively. Gold marks links between them in the overview. Brightness reflects overlap and highlights high-vote pairs. Positions within a book are decorative. The vote order reflects reader feedback, not theological authority.
 
-Open index.html locally in a browser. No build or account required. Passage links open Bible Gateway in the ESV.
+## Preview locally and share a journey
+
+Open `index.html` directly in a browser. No build or account is required. Passage links open Bible Gateway in the ESV.
+
+To preview over HTTP, run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root. Open `http://127.0.0.1:8000/#journey=0.k3h.k3j.k60~1` and check that **Shared journey** shows four stops with the second marked **Current**. Press Ctrl+C in the terminal to stop the server.
+
+**Before sharing**, check the start of the copied link. A `file://` link can reveal your local folder path, and a loopback address points to the recipient’s own computer. To share a local journey, copy only the fragment starting with `#journey=` and append it to `https://jaselton.github.io/scripture-constellations/`. Open the resulting link in a new tab to check the stops and selected passage.
 
 ## Data
 

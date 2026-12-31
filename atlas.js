@@ -18,7 +18,7 @@ keys.forEach((k,i)=>{
  $('#book').add(new Option(names[i],i))
  const b=document.createElement('button'),[x,y]=pos(i,46)
  b.style='left:'+(50+x)+'%;top:'+(50+y)+'%;color:'+hue(i)
- b.textContent=k;b.title=names[i];b.onclick=()=>show(i);$('#labels').append(b)
+ b.textContent=k;b.title=names[i];b.onclick=()=>location.hash=k;$('#labels').append(b)
 })
 function fmt(s){
  let [u,v]=s.split('-'),[k,c,n]=u.split('.'),t=names[idx(u)]+' '+c+':'+n
@@ -60,16 +60,16 @@ function show(i){
  }
 }
 function route(){
- let group=location.hash==='#lifegroup'
- $('main').hidden=group;$('article').hidden=!group
- $('#studyTab').classList.toggle('active',group);$('#mapTab').classList.toggle('active',!group)
- if(!group)show(location.hash==='#genesis'?-2:-1)
- scrollTo(0,0)
+ const key=location.hash.slice(1)
+ const i=key==='genesis'?-2:keys.indexOf(key)
+ show(i)
+ $('#mapTab').classList.toggle('active',i===-1)
+ $('#focus').classList.toggle('active',i===-2)
 }
-$('#studyTab').onclick=$('#lesson').onclick=()=>location.hash='lifegroup'
 $('#focus').onclick=()=>location.hash='genesis'
-$('#mapTab').onclick=$('#reset').onclick=()=>{location.hash='atlas';route()}
-$('#book').onchange=e=>show(+e.target.value)
-for(let name of ['Meeting date and session','Teacher or substitute','Breakfast','Next passage and teacher']){
- let label=document.createElement('label');label.textContent=name;let input=document.createElement('input');input.autocomplete='off';label.append(input);$('#fields').append(label)}
+$('#mapTab').onclick=$('#reset').onclick=()=>location.hash='atlas'
+$('#book').onchange=e=>{
+ const i=+e.target.value
+ location.hash=i===-2?'genesis':keys[i]||'atlas'
+}
 skyPaint();onhashchange=route;route()

@@ -1,12 +1,12 @@
 # Scripture Constellations
 
-[Explore the atlas](https://jaselton.github.io/scripture-constellations/) · [Open the LifeGroup sample](https://jaselton.github.io/scripture-constellations/#lifegroup)
+[Explore the atlas](https://jaselton.github.io/scripture-constellations/) · [Explore Genesis 1:1](https://jaselton.github.io/scripture-constellations/#genesis)
 
 ![An atlas of 66 books](preview.png)
 
 Choose a book or Genesis 1:1. Each curve represents one directional passage pair. Blue and purple mark links within the Old and New Testaments respectively. Gold marks links between them in the overview. Brightness reflects overlap and highlights high-vote pairs. Positions within a book are decorative. The vote order reflects reader feedback, not theological authority.
 
-Open index.html locally in a browser. No build or account required. Passage links open Bible Gateway in the ESV. The original sample study is printable. Meeting fields stay on the page until reload and are omitted from print.
+Open index.html locally in a browser. No build or account required. Passage links open Bible Gateway in the ESV.
 
 ## Data
 

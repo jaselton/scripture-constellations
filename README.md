@@ -2,6 +2,12 @@
 
 [Explore the atlas](https://jaselton.github.io/scripture-constellations/) · [Explore Genesis 1:1](https://jaselton.github.io/scripture-constellations/#genesis)
 
+## Follow a star
+
+Click or tap an illuminated star to pause and read it. **Pause to explore stars** holds both waves in place. Press the same button again to browse all illuminated passages by keyboard. A nearby-stars menu separates crowded targets. For a range, choose a verse within it and press **Start cascade here** to follow its links. Closing the reader restores the prior playback state. At the final atlas, each book star opens its first verse. The book labels still filter the atlas.
+
+The built-in reader uses [King James Version text](https://github.com/thiagobodruk/bible/blob/master/json/en_kjv.json), with spaces before punctuation normalized. Both 3 John 1:14 and 1:15 display the combined KJV verse 14. The ESV link opens Bible Gateway.
+
 ## Choose any verse
 
 Choose a book, chapter and verse, then press **Watch cascade**. The URL updates for sharing. Try [John 3:16](https://jaselton.github.io/scripture-constellations/#v=John.3.16) or [Psalm 23:1](https://jaselton.github.io/scripture-constellations/#v=Ps.23.1).

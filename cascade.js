@@ -32,7 +32,7 @@ function path(a,b,bend) {
   return [a,[(a[0]+b[0])/2+(b[1]-a[1])*bend,(a[1]+b[1])/2-(b[0]-a[0])*bend],b]
 }
 // Split a quadratic at its moving tip so the light never outruns the stroke.
-function ray([a,c,b],p,color,alpha,width,size) {
+function ray([a,c,b],p,color,alpha,width,size,ref,kind) {
   const u=1-p, x=u*a[0]+p*c[0], y=u*a[1]+p*c[1]
   const tx=u*x+p*(u*c[0]+p*b[0]), ty=u*y+p*(u*c[1]+p*b[1])
   ctx.globalAlpha=clamp(alpha)
@@ -42,6 +42,7 @@ function ray([a,c,b],p,color,alpha,width,size) {
   ctx.moveTo(...a)
   ctx.quadraticCurveTo(x,y,tx,ty)
   ctx.stroke()
+  mark(tx,ty,ref,kind)
   glow(tx,ty,size,color,alpha*(p<1?2.4:1.55))
 }
 let stars, total, branches, mode, verseName, currentId
@@ -58,7 +59,7 @@ stars=branches.map(([ref,children],i)=>{
   return {ref,time,end,color:hue(idx(ref)),line:path([0,0],end,.19),
     children:children.map(to=>{
       const dest=point(angle+(R()-.5)*.13+.075,295+R()*145)
-      return {line:path(end,dest,-.12+R()*.12),color:hue(idx(to)),start:4.95+(time-2.48)*.55+R()*1.35,duration:.68+R()*.9}
+      return {ref:to,line:path(end,dest,-.12+R()*.12),color:hue(idx(to)),start:4.95+(time-2.48)*.55+R()*1.35,duration:.68+R()*.9}
     })}
 })
 total=stars.reduce((n,s)=>n+s.children.length,0)
@@ -74,10 +75,15 @@ function sizeScene() {
   scene.width=Math.round(innerWidth*scale)
   scene.height=Math.round(innerHeight*scale)
 }
+const hits=[]
+let mark
 function draw(t) {
   const w=scene.width,h=scene.height,unit=Math.min(w/1000,(h-45*scene.height/innerHeight)/1200)
   const ratio=w/h, scale=unit*(1.44-.48*ease(3.65,6.08,t)-.06*ease(9,13,t))
   const cx=w/2,cy=h*.465
+  hits.length=0
+  mark=(x,y,ref,kind)=>hits.push({x:cx+x*scale,y:cy+y*scale,ref,kind})
+  mark(0,0,addresses[currentId],'Starting verse')
   ctx.globalCompositeOperation='source-over'
   ctx.globalAlpha=1
   ctx.fillStyle='#010410'
@@ -94,12 +100,12 @@ function draw(t) {
       const p=ease(s.time-1.06,s.time,t)
       if(!p) continue
       const flash=Math.exp(-Math.abs(t-s.time)*5)
-      ray(s.line,p,s.color,fade*(.35+.38*(1-p)),1.05,12+flash*26)
+      ray(s.line,p,s.color,fade*(.35+.38*(1-p)),1.05,12+flash*26,s.ref,mode==='chapter'?'Chapter reference':mode==='incoming'?'Incoming reference':'Direct reference')
       if(p===1) {
         glow(...s.end,20+flash*18,s.color,fade*.72)
         for(const child of s.children) {
           const q=ease(child.start,child.start+child.duration,t)
-          if(q) ray(child.line,q,child.color,fade*(q<1?.39:.17),.8,q<1?7:5)
+          if(q) ray(child.line,q,child.color,fade*(q<1?.39:.17),.8,q<1?7:5,child.ref,'Second wave')
         }
       }
     }
@@ -110,6 +116,7 @@ function draw(t) {
     ctx.drawImage($('#chart'),-500,-500,1000,1000)
     for(let i=0;i<66;i++) {
       const a=ease(8.35+i*.041,8.85+i*.041,t)
+      if(a) mark(...pos(i,424),keys[i]+'.1.1','Book · opening verse')
       if(a) glow(...pos(i,424),15+18*(1-a),hue(i),a)
     }
   }
@@ -172,6 +179,7 @@ function pause() {
   $('#pause').textContent='Play'
 }
 function resume() {
+  $('#hold').textContent='✦ Pause to explore stars'
   playing=true
   $('#pause').textContent='Pause'
   origin=performance.now()-elapsed*1000
@@ -187,12 +195,14 @@ function openFilm() {
   document.body.style.overflow='hidden'
   for(const el of document.querySelectorAll('header,main,footer')) el.inert=true
   sizeScene()
+  $("#hold").textContent="✦ Pause to explore stars"
   elapsed=0
   $('#pause').focus({preventScroll:true})
   resume()
 }
 function closeFilm() {
   pause()
+  $("#starTip").hidden=true
   film.hidden=true
   document.body.style.overflow=''
   for(const el of document.querySelectorAll('header,main,footer')) el.inert=false
@@ -204,7 +214,7 @@ $('#seek').oninput=e=>{pause();elapsed=+e.target.value;draw(elapsed)}
 $('#skip').onclick=closeFilm
 $('#replay').onclick=openFilm
 addEventListener('keydown',e=>{
-  if(film.hidden||verseDialog.open)return
+  if(film.hidden||document.querySelector("dialog[open]"))return
   if(e.key==='Escape')closeFilm()
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#pause').click()}
 })
@@ -228,6 +238,7 @@ $('#selection').onsubmit=e=>{
   openFilm()
 }
 function loadVerse(){
+  if($('#reader').open)$('#reader').close()
   if(!film.hidden)closeFilm()
   const id=addresses.indexOf(location.hash.slice(3))
   if(location.hash.startsWith('#v=')&&id>=0)build(id)

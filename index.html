@@ -11,8 +11,8 @@
 #seek{accent-color:#ffda94;min-width:30px;flex:1;padding:0;height:4px}
 @media(max-width:430px){nav{gap:6px}nav button{padding:9px}}
 
-#picker{color:#f4f5ff;background:linear-gradient(130deg,#151c39,#070b1e);border:1px solid #52617f;border-radius:20px;width:min(94vw,530px);padding:clamp(16px,4vw,32px)}
-#picker::backdrop{background:#010414c9;backdrop-filter:blur(7px)}
+#reader,#picker{color:#f4f5ff;background:linear-gradient(130deg,#151c39,#070b1e);border:1px solid #52617f;border-radius:20px;width:min(94vw,530px);padding:clamp(16px,4vw,32px)}
+#reader::backdrop,#picker::backdrop{background:#010414c9;backdrop-filter:blur(7px)}
 #picker h2{margin:0;font-size:30px}
 #picker label{display:block;color:#cedaf6}
 #picker select{font-size:17px;padding:10px}
@@ -23,6 +23,18 @@
 #picker a{font-size:14px}
 #controls{gap:6px;left:2%;right:2%}
 @media(max-width:560px){#controls button{padding:7px;font-size:12px}#inputs{grid-template-columns:1fr 1fr}#inputs label:first-child{grid-column:span 2}nav{flex-wrap:wrap;justify-content:center}nav button{font-size:13px}}
+
+#reader{max-height:90dvh}
+#reader h2{margin:0;font-size:clamp(22px,5vw,32px)}
+#verseText{font:clamp(19px,3vw,24px)/1.5 Georgia;color:#fff6df;margin:20px 0}
+#reader select{font-size:16px}
+#reader small{letter-spacing:1px}
+#reader a{font-size:13px}
+#startHere{margin-top:20px;width:100%;font-size:16px;padding:14px}
+#nearby{margin:12px 0}
+#starTip{position:absolute;pointer-events:none;border-radius:8px;background:#07102df2;color:#ffdda0;padding:5px 10px;border:1px solid #ffda9460;font:15px Georgia;transform:translate(-50%,-100%)}
+#hold{position:absolute;top:9%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;font-size:13px;color:#fbe3b4;background:#060b1cbd}
+@media(max-height:540px){#hold{left:8px;top:6px;transform:none}}
 </style>
 <canvas id="dust"></canvas><header><span><b>✦</b> Scripture Constellations</span><nav><button id="choose" class="active">Choose verse</button><button id="replay">▶ Replay</button><button id="mapTab">All books</button><button id="focus" hidden>Genesis 1:1</button></nav></header>
 <main><div id="wheel"><canvas id="chart" aria-label="Cross-references between books in biblical order"></canvas><div id="labels"></div></div>
@@ -34,10 +46,20 @@
 <footer><span>Cross-references · <a href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Sample by book</span><span>Genesis to Revelation</span></footer>
 <div id="film" role="dialog" aria-label="Verse animation" hidden>
 <canvas id="scene" aria-label="Verse connections and the 66-book atlas."></canvas>
+<div id="starTip" hidden></div><button id="hold">✦ Pause to explore stars</button>
 <div id="controls"><button id="pause">Pause</button><input type="range" id="seek" min="0" max="15" step=".01" value="0" aria-label="Animation time in seconds"><button id="change">Choose verse</button><button id="skip">Atlas →</button></div></div>
+<dialog id="reader" aria-labelledby="verseTitle">
+<div class="row"><small id="kind"></small><button id="dismiss" aria-label="Close reader">✕</button></div>
+<div id="nearby"><label>Nearby stars<select id="matches"></select></label></div>
+<h2 id="verseTitle"></h2>
+<div id="rangeBox"><label>Choose verse<select id="rangeVerse"></select></label></div>
+<p id="verseText"></p>
+<div class="row"><small id="version">King James Version</small><a id="esv" target="_blank" rel="noopener">Read ESV ↗</a></div>
+<button id="startHere" class="active">▶ Start cascade here</button>
+</dialog>
 <dialog id="picker" aria-labelledby="pickerTitle"><form id="selection">
 <div class="row"><h2 id="pickerTitle">Choose a verse</h2><button type="button" id="cancel" aria-label="Close">✕</button></div>
 <div id="inputs"><label>Book<select id="books"></select></label><label>Chapter<select id="chapter"></select></label><label>Verse<select id="verse"></select></label></div>
 <div id="examples"></div><p id="note" aria-live="polite"></p>
 <div class="row"><a id="passage" target="_blank" rel="noopener">Read in ESV ↗</a><button class="active" id="watch">▶ Watch cascade</button></div></form></dialog>
-<script src="links.js"></script><script src="atlas.js?v=2"></script><script src="network.js"></script><script src="picker.js"></script><script src="cascade.js?v=3"></script></html>
+<script src="links.js"></script><script src="atlas.js?v=2"></script><script src="network.js"></script><script src="picker.js"></script><script src="kjv.js"></script><script src="cascade.js?v=4"></script><script src="reader.js"></script></html>

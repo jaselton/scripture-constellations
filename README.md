@@ -1,5 +1,11 @@
 # Scripture Constellations
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="launch-still.webp">
+  <img src="launch.webp" width="100%" alt="Scripture Constellations. Follow 16,267 cross-references.">
+</picture>
+
+
 [Explore the atlas](https://jaselton.github.io/scripture-constellations/) · [Explore Genesis 1:1](https://jaselton.github.io/scripture-constellations/#genesis)
 
 ## Verse journeys
